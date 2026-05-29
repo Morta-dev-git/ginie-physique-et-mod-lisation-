@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Génie Physique &amp; Modélisation Numérique — Plan Maître</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c10;
+    --surface: #0d1318;
+    --surface2: #111820;
+    --border: #1e2d3d;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --accent3: #7fff6b;
+    --accent4: #c77dff;
+    --text: #e8f4f8;
+    --muted: #6b8fa3;
+    --card: #0f1923;
+    --glow: rgba(0, 212, 255, 0.15);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* GRID BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(8,12,16,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 80px 2rem 4rem;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .hero-orb {
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%);
+    border-radius: 50%;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: pulse 6s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+    50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+  }
+
+  .hero-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    border: 1px solid rgba(0,212,255,0.3);
+    padding: 6px 16px;
+    border-radius: 2px;
+    margin-bottom: 2rem;
+    display: inline-block;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.5rem, 7vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    margin-bottom: 1.5rem;
+    letter-spacing: -2px;
+  }
+
+  h1 span.hi { color: var(--accent); }
+  h1 span.lo { color: var(--accent2); }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 600px;
+    margin: 0 auto 3rem;
+    font-weight: 300;
+  }
+
+  /* GLOBAL PROGRESS */
+  .global-progress {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    max-width: 500px;
+    width: 100%;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .gp-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+  }
+
+  .gp-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .gp-pct {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .progress-track {
+    background: var(--border);
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent4));
+    border-radius: 4px;
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+
+  /* MAIN CONTENT */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 4rem 2rem;
+  }
+
+  /* SECTION HEADERS */
+  .section-header {
+    margin-bottom: 3rem;
+  }
+
+  .section-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent2);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.1;
+  }
+
+  /* TIMELINE / PHASES */
+  .timeline {
+    position: relative;
+    padding-left: 2rem;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--accent), var(--accent4), var(--accent2));
+    opacity: 0.4;
+  }
+
+  .phase {
+    position: relative;
+    margin-bottom: 3rem;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .phase-dot {
+    position: absolute;
+    left: -2.45rem;
+    top: 1.2rem;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 12px var(--accent);
+    transition: transform 0.3s;
+  }
+
+  .phase:nth-child(2) .phase-dot { background: var(--accent4); box-shadow: 0 0 12px var(--accent4); }
+  .phase:nth-child(3) .phase-dot { background: var(--accent2); box-shadow: 0 0 12px var(--accent2); }
+  .phase:nth-child(4) .phase-dot { background: var(--accent3); box-shadow: 0 0 12px var(--accent3); }
+
+  .phase-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.75rem;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  .phase-card:hover {
+    border-color: rgba(0,212,255,0.3);
+    box-shadow: 0 0 30px rgba(0,212,255,0.05);
+  }
+
+  .phase-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .phase-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    background: var(--surface2);
+    padding: 4px 10px;
+    border-radius: 2px;
+    white-space: nowrap;
+    margin-top: 3px;
+  }
+
+  .phase-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+
+  .phase-duration {
+    margin-left: auto;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    border: 1px solid rgba(0,212,255,0.3);
+    padding: 4px 10px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  .phase-desc {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .topics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .topic-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    user-select: none;
+    padding: 0.5rem 0.75rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    transition: all 0.2s;
+    font-size: 0.85rem;
+  }
+
+  .topic-item:hover {
+    border-color: rgba(0,212,255,0.4);
+    background: rgba(0,212,255,0.05);
+  }
+
+  .topic-item.done {
+    border-color: rgba(127,255,107,0.4);
+    background: rgba(127,255,107,0.05);
+    color: var(--accent3);
+  }
+
+  .topic-item.done .chk { background: var(--accent3); border-color: var(--accent3); }
+  .topic-item.done .chk::after { display: block; }
+
+  .chk {
+    width: 16px; height: 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 3px;
+    flex-shrink: 0;
+    position: relative;
+    transition: all 0.2s;
+  }
+
+  .chk::after {
+    content: '';
+    display: none;
+    position: absolute;
+    left: 4px; top: 1px;
+    width: 5px; height: 9px;
+    border: 2px solid var(--bg);
+    border-top: none; border-left: none;
+    transform: rotate(45deg);
+  }
+
+  /* RESOURCES */
+  .resources {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .resources-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .resource-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .rtag {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .rtag.book { color: #ff9f43; border-color: rgba(255,159,67,0.4); background: rgba(255,159,67,0.06); }
+  .rtag.course { color: var(--accent); border-color: rgba(0,212,255,0.3); background: rgba(0,212,255,0.06); }
+  .rtag.yt { color: #ff4757; border-color: rgba(255,71,87,0.3); background: rgba(255,71,87,0.06); }
+  .rtag.mooc { color: var(--accent4); border-color: rgba(199,125,255,0.3); background: rgba(199,125,255,0.06); }
+  .rtag.tool { color: var(--accent3); border-color: rgba(127,255,107,0.3); background: rgba(127,255,107,0.06); }
+
+  /* SKILLS SECTION */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .skill-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.3s;
+  }
+
+  .skill-card:hover { border-color: rgba(0,212,255,0.25); }
+
+  .skill-cat-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .skill-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .skill-cat-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .skill-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .skill-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.85rem;
+    border: 1px solid transparent;
+  }
+
+  .skill-item:hover { background: var(--surface2); border-color: var(--border); }
+
+  .skill-item.done {
+    text-decoration: line-through;
+    color: var(--muted);
+    background: rgba(127,255,107,0.03);
+  }
+
+  .skill-item.done .chk { background: var(--accent3); border-color: var(--accent3); }
+  .skill-item.done .chk::after { display: block; }
+
+  .skill-level {
+    margin-left: auto;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  /* PROJECTS */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .project-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s;
+    position: relative;
+  }
+
+  .project-card:hover {
+    border-color: rgba(0,212,255,0.3);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+  }
+
+  .project-banner {
+    height: 5px;
+  }
+
+  .project-body {
+    padding: 1.5rem;
+  }
+
+  .project-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .project-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+
+  .project-level {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid;
+  }
+
+  .level-init { color: var(--accent3); border-color: rgba(127,255,107,0.4); background: rgba(127,255,107,0.08); }
+  .level-inter { color: #ffd32a; border-color: rgba(255,211,42,0.4); background: rgba(255,211,42,0.08); }
+  .level-avance { color: var(--accent2); border-color: rgba(255,107,53,0.4); background: rgba(255,107,53,0.08); }
+  .level-expert { color: var(--accent4); border-color: rgba(199,125,255,0.4); background: rgba(199,125,255,0.08); }
+
+  .project-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .project-obj {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    line-height: 1.5;
+  }
+
+  .project-techs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .tech-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    padding: 2px 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+  }
+
+  .project-steps {
+    margin-bottom: 1rem;
+  }
+
+  .project-steps-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .project-step {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 0.3rem;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .project-step:hover { color: var(--text); }
+
+  .project-step.done { color: var(--accent3); }
+  .project-step.done .step-chk { background: var(--accent3); border-color: var(--accent3); }
+  .project-step.done .step-chk::after { display: block; }
+
+  .step-chk {
+    width: 14px; height: 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 2px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    position: relative;
+    transition: all 0.2s;
+  }
+
+  .step-chk::after {
+    content: '';
+    display: none;
+    position: absolute;
+    left: 3px; top: 0;
+    width: 4px; height: 8px;
+    border: 2px solid var(--bg);
+    border-top: none; border-left: none;
+    transform: rotate(45deg);
+  }
+
+  .validation {
+    background: rgba(127,255,107,0.05);
+    border: 1px solid rgba(127,255,107,0.2);
+    border-radius: 6px;
+    padding: 0.75rem;
+    font-size: 0.8rem;
+    color: rgba(127,255,107,0.8);
+  }
+
+  .validation-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+    display: block;
+    color: var(--accent3);
+  }
+
+  /* COMPLETED TOGGLE */
+  .project-complete-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    margin-top: 1rem;
+    padding: 0.5rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .project-complete-btn:hover { border-color: rgba(0,212,255,0.4); color: var(--accent); }
+  .project-card.completed .project-complete-btn { color: var(--accent3); border-color: rgba(127,255,107,0.4); }
+  .project-card.completed { border-color: rgba(127,255,107,0.2); }
+
+  /* SECTION SEPARATOR */
+  section { padding: 6rem 0; position: relative; }
+
+  .sep {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 3rem;
+  }
+
+  .sep-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border));
+  }
+
+  .sep-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 0 1rem; }
+    .nav-links { display: none; }
+    main { padding: 2rem 1rem; }
+    .topics-grid { grid-template-columns: 1fr 1fr; }
+    .skills-grid { grid-template-columns: 1fr; }
+    .projects-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* SCROLL TO TOP */
+  .scroll-top {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    width: 44px; height: 44px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 1.2rem;
+    z-index: 90;
+    transition: all 0.2s;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .scroll-top.visible { opacity: 1; pointer-events: all; }
+  .scroll-top:hover { color: var(--accent); border-color: rgba(0,212,255,0.4); }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 4rem;
+  }
+
+  .stat-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--accent);
+    display: block;
+  }
+
+  .stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 600px) {
+    .stats-bar { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">GP&amp;MN // Plan Maître</div>
+  <ul class="nav-links">
+    <li><a href="#plan">Plan</a></li>
+    <li><a href="#competences">Compétences</a></li>
+    <li><a href="#projets">Projets</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <div class="hero-orb"></div>
+  <span class="hero-tag">// Roadmap 12–18 mois</span>
+  <h1>Génie <span class="hi">Physique</span><br>&amp; Modélisation<br><span class="lo">Numérique</span></h1>
+  <p class="hero-sub">De l'analyse mathématique aux simulations HPC — un plan d'apprentissage structuré pour maîtriser la physique computationnelle moderne.</p>
+  <div class="global-progress">
+    <div class="gp-label">
+      <span class="gp-title">Progression globale</span>
+      <span class="gp-pct" id="globalPct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="globalBar"></div>
+    </div>
+  </div>
+</div>
+
+<main>
+
+  <!-- STATS -->
+  <div class="stats-bar fade-in">
+    <div class="stat-item">
+      <span class="stat-num">18</span>
+      <span class="stat-label">Mois max</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">4</span>
+      <span class="stat-label">Phases</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">7</span>
+      <span class="stat-label">Domaines</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">6</span>
+      <span class="stat-label">Projets</span>
+    </div>
+  </div>
+
+  <!-- PLAN D'APPRENTISSAGE -->
+  <section id="plan">
+    <div class="sep">
+      <span class="sep-num">01</span>
+      <div class="sep-line"></div>
+    </div>
+    <div class="section-header fade-in">
+      <span class="section-tag">// Parcours structuré</span>
+      <h2>Plan d'Apprentissage</h2>
+    </div>
+
+    <div class="timeline">
+
+      <!-- PHASE 1 -->
+      <div class="phase fade-in">
+        <div class="phase-dot"></div>
+        <div class="phase-card">
+          <div class="phase-header">
+            <span class="phase-num">PHASE 01</span>
+            <span class="phase-title">Fondamentaux Mathématiques &amp; Physiques</span>
+            <span class="phase-duration">Mois 1–4</span>
+          </div>
+          <p class="phase-desc">Construction rigoureuse des bases : analyse, algèbre linéaire, équations différentielles, mécanique classique et thermodynamique. Sans ces fondations, les simulations restent des boîtes noires.</p>
+          <div class="topics-grid" id="ph1-topics">
+            <label class="topic-item" data-id="ph1-1"><span class="chk"></span>Calcul différentiel & intégral</label>
+            <label class="topic-item" data-id="ph1-2"><span class="chk"></span>Algèbre linéaire & tenseurs</label>
+            <label class="topic-item" data-id="ph1-3"><span class="chk"></span>Équations différentielles (EDO)</label>
+            <label class="topic-item" data-id="ph1-4"><span class="chk"></span>EDP (Laplace, Fourier, chaleur)</label>
+            <label class="topic-item" data-id="ph1-5"><span class="chk"></span>Probabilités & statistiques</label>
+            <label class="topic-item" data-id="ph1-6"><span class="chk"></span>Analyse complexe</label>
+            <label class="topic-item" data-id="ph1-7"><span class="chk"></span>Mécanique classique (Lagrange)</label>
+            <label class="topic-item" data-id="ph1-8"><span class="chk"></span>Thermodynamique & statistique</label>
+            <label class="topic-item" data-id="ph1-9"><span class="chk"></span>Électromagnétisme (Maxwell)</label>
+            <label class="topic-item" data-id="ph1-10"><span class="chk"></span>Python scientifique (NumPy, SciPy)</label>
+            <label class="topic-item" data-id="ph1-11"><span class="chk"></span>Git & environnement Linux</label>
+            <label class="topic-item" data-id="ph1-12"><span class="chk"></span>Visualisation Matplotlib</label>
+          </div>
+          <div class="resources">
+            <div class="resources-title">// Ressources recommandées</div>
+            <div class="resource-tags">
+              <span class="rtag book">📘 Arfken – Mathematical Physics</span>
+              <span class="rtag book">📘 Goldstein – Mécanique Classique</span>
+              <span class="rtag mooc">🎓 MIT OCW 18.01/18.06</span>
+              <span class="rtag yt">▶ 3Blue1Brown – Essence of LA</span>
+              <span class="rtag course">💻 Computational Physics (NTU)</span>
+              <span class="rtag tool">🐍 scipy-lectures.org</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE 2 -->
+      <div class="phase fade-in">
+        <div class="phase-dot"></div>
+        <div class="phase-card">
+          <div class="phase-header">
+            <span class="phase-num">PHASE 02</span>
+            <span class="phase-title">Simulation Numérique Appliquée</span>
+            <span class="phase-duration">Mois 5–9</span>
+          </div>
+          <p class="phase-desc">Passage du continu au discret : méthodes éléments finis, volumes finis, différences finies. Introduction à CFD et aux outils de maillage. Premiers codes de simulation réels.</p>
+          <div class="topics-grid">
+            <label class="topic-item" data-id="ph2-1"><span class="chk"></span>Méthode des différences finies</label>
+            <label class="topic-item" data-id="ph2-2"><span class="chk"></span>Éléments finis (FEM) théorie</label>
+            <label class="topic-item" data-id="ph2-3"><span class="chk"></span>Volumes finis (FVM)</label>
+            <label class="topic-item" data-id="ph2-4"><span class="chk"></span>Résolution systèmes linéaires</label>
+            <label class="topic-item" data-id="ph2-5"><span class="chk"></span>Méthodes spectrales</label>
+            <label class="topic-item" data-id="ph2-6"><span class="chk"></span>FEniCS / FEniCSx</label>
+            <label class="topic-item" data-id="ph2-7"><span class="chk"></span>Gmsh (maillage)</label>
+            <label class="topic-item" data-id="ph2-8"><span class="chk"></span>OpenFOAM bases CFD</label>
+            <label class="topic-item" data-id="ph2-9"><span class="chk"></span>ParaView visualisation</label>
+            <label class="topic-item" data-id="ph2-10"><span class="chk"></span>Méca des fluides numérique</label>
+            <label class="topic-item" data-id="ph2-11"><span class="chk"></span>Transfert de chaleur numérique</label>
+            <label class="topic-item" data-id="ph2-12"><span class="chk"></span>Julia pour la simulation</label>
+          </div>
+          <div class="resources">
+            <div class="resources-title">// Ressources recommandées</div>
+            <div class="resource-tags">
+              <span class="rtag book">📘 Strang – Computational Science</span>
+              <span class="rtag book">📘 LeVeque – FVM for Hyperbolic</span>
+              <span class="rtag mooc">🎓 Coursera – Simulation Physics</span>
+              <span class="rtag yt">▶ CFD Julia (YouTube)</span>
+              <span class="rtag tool">🔧 fenicsproject.org</span>
+              <span class="rtag tool">🔧 openfoam.com tutorials</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE 3 -->
+      <div class="phase fade-in">
+        <div class="phase-dot"></div>
+        <div class="phase-card">
+          <div class="phase-header">
+            <span class="phase-num">PHASE 03</span>
+            <span class="phase-title">HPC, Parallélisme &amp; Performance</span>
+            <span class="phase-duration">Mois 10–13</span>
+          </div>
+          <p class="phase-desc">Passage à l'échelle : calcul haute performance avec MPI, OpenMP et CUDA. Optimisation de code C++ et Fortran. Déploiement sur clusters. Les vraies simulations demandent des millions de degrés de liberté.</p>
+          <div class="topics-grid">
+            <label class="topic-item" data-id="ph3-1"><span class="chk"></span>C++ moderne (C++17/20)</label>
+            <label class="topic-item" data-id="ph3-2"><span class="chk"></span>Fortran 90+ (codes patrimoniaux)</label>
+            <label class="topic-item" data-id="ph3-3"><span class="chk"></span>MPI – parallélisme distribué</label>
+            <label class="topic-item" data-id="ph3-4"><span class="chk"></span>OpenMP – mémoire partagée</label>
+            <label class="topic-item" data-id="ph3-5"><span class="chk"></span>CUDA – GPU computing</label>
+            <label class="topic-item" data-id="ph3-6"><span class="chk"></span>Profiling & optimisation</label>
+            <label class="topic-item" data-id="ph3-7"><span class="chk"></span>SLURM / PBS (cluster)</label>
+            <label class="topic-item" data-id="ph3-8"><span class="chk"></span>CMake & build systems</label>
+            <label class="topic-item" data-id="ph3-9"><span class="chk"></span>PETSc / Trilinos</label>
+            <label class="topic-item" data-id="ph3-10"><span class="chk"></span>Architecture mémoire cache</label>
+            <label class="topic-item" data-id="ph3-11"><span class="chk"></span>Vectorisation SIMD</label>
+            <label class="topic-item" data-id="ph3-12"><span class="chk"></span>Deal.II ou Firedrake</label>
+          </div>
+          <div class="resources">
+            <div class="resources-title">// Ressources recommandées</div>
+            <div class="resource-tags">
+              <span class="rtag book">📘 Pacheco – MPI Programming</span>
+              <span class="rtag book">📘 Kirk – Programming Massively Parallel</span>
+              <span class="rtag mooc">🎓 NVIDIA DLI – CUDA</span>
+              <span class="rtag yt">▶ CppCon – HPC talks</span>
+              <span class="rtag tool">🔧 hpc-carpentry.org</span>
+              <span class="rtag tool">🔧 petsc.org tutorials</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE 4 -->
+      <div class="phase fade-in">
+        <div class="phase-dot"></div>
+        <div class="phase-card">
+          <div class="phase-header">
+            <span class="phase-num">PHASE 04</span>
+            <span class="phase-title">IA Scientifique &amp; Physics-Informed ML</span>
+            <span class="phase-duration">Mois 14–18</span>
+          </div>
+          <p class="phase-desc">Convergence simulation–apprentissage automatique : réseaux de neurones physiques (PINN), surrogate models, operator learning (DeepONet, FNO), et intégration dans des workflows de simulation industrielle.</p>
+          <div class="topics-grid">
+            <label class="topic-item" data-id="ph4-1"><span class="chk"></span>ML classique (scikit-learn)</label>
+            <label class="topic-item" data-id="ph4-2"><span class="chk"></span>Deep Learning (PyTorch)</label>
+            <label class="topic-item" data-id="ph4-3"><span class="chk"></span>Physics-Informed NN (PINN)</label>
+            <label class="topic-item" data-id="ph4-4"><span class="chk"></span>Neural Operators (FNO, DeepONet)</label>
+            <label class="topic-item" data-id="ph4-5"><span class="chk"></span>Réduction de modèle (ROM/POD)</label>
+            <label class="topic-item" data-id="ph4-6"><span class="chk"></span>Assimilation de données</label>
+            <label class="topic-item" data-id="ph4-7"><span class="chk"></span>Differentiable programming</label>
+            <label class="topic-item" data-id="ph4-8"><span class="chk"></span>JAX pour simulation</label>
+            <label class="topic-item" data-id="ph4-9"><span class="chk"></span>Incertitude & calibration</label>
+            <label class="topic-item" data-id="ph4-10"><span class="chk"></span>Graph Neural Networks</label>
+            <label class="topic-item" data-id="ph4-11"><span class="chk"></span>MLOps pour science</label>
+            <label class="topic-item" data-id="ph4-12"><span class="chk"></span>Benchmarking & publication</label>
+          </div>
+          <div class="resources">
+            <div class="resources-title">// Ressources recommandées</div>
+            <div class="resource-tags">
+              <span class="rtag book">📘 Raissi et al. – PINN papers</span>
+              <span class="rtag mooc">🎓 MIT 6.S191 Deep Learning</span>
+              <span class="rtag yt">▶ Steve Brunton – Data-Driven</span>
+              <span class="rtag tool">🔧 deepxde.readthedocs.io</span>
+              <span class="rtag course">💻 Fast.ai – Practical DL</span>
+              <span class="rtag tool">🔧 jax.readthedocs.io</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- COMPÉTENCES -->
+  <section id="competences">
+    <div class="sep">
+      <span class="sep-num">02</span>
+      <div class="sep-line"></div>
+    </div>
+    <div class="section-header fade-in">
+      <span class="section-tag">// Cartographie exhaustive</span>
+      <h2>Compétences Requises</h2>
+    </div>
+
+    <div class="skills-grid">
+
+      <div class="skill-card fade-in">
+        <div class="skill-cat-header">
+          <div class="skill-icon" style="background:rgba(0,212,255,0.1)">∑</div>
+          <span class="skill-cat-title">Mathématiques</span>
+        </div>
+        <div class="skill-list">
+          <label class="skill-item" data-id="sk-m1"><span class="chk"></span>Analyse réelle & complexe<span class="skill-level">FOND.</span></label>
+          <label class="skill-item" data-id="sk-m2"><span class="chk"></span>Algèbre linéaire numérique<span class="skill-level">FOND.</span></label>
+          <label class="skill-item" data-id="sk-m3"><span class="chk"></span>Équations différentielles (EDO/EDP)<span class="skill-level">FOND.</span></label>
+          <label class="skill-item" data-id="sk-m4"><span class="chk"></span>Analyse fonctionnelle<span class="skill-level">AVANCÉ</span></label>
+          <label class="skill-item" data-id="sk-m5"><span class="chk"></span>Probabilités & processus stochastiques<span class="skill-level">INTER.</span></label>
+          <label class="skill-item" data-id="sk-m6"><span class="chk"></span>Géométrie différentielle<span class="skill-level">AVANCÉ</span></label>
+          <label class="skill-item" data-id="sk-m7"><span class="chk"></span>Transformées (Fourier, Laplace)<span class="skill-level">FOND.</span></label>
+          <label class="skill-item" data-id="sk-m8"><span class="chk"></span>Optimisation mathématique<span class="skill-level">INTER.</span></label>
+        </div>
+      </div>
+
+      <div class="skill-card fade-in">
+        <div class="skill-cat-header">
+          <div class="skill-icon" style="background:rgba(255,107,53,0.1)">⚛</div>
+          <span class="skill-cat-title">Physique</span>
+        </div>
+        <div class="skill-list">
+          <label class="skill-item" data-id="sk-p1"><span class="chk"></span>Mécanique classique & Lagrangien<span class="skill-level">FOND.</span></label>
+          <label class="skill-item" data-id="sk-p2"><span class="chk"></span>Mécanique quantique<span class="skill-level">INTER.</span></label>
+          <label class="skill-item" data-id="sk-p3"><span class="chk"></span>Thermodynamique statistique<span class="skill-level">FOND.</span></label>
+          <label class="skill-item" data-id="sk-p4"><span class="chk"></span>Électromagnétisme (Maxwell)<span class="skill-level">FOND.</span></label>
+          <label class="skill-item" data-id="sk-p5"><span class="chk"></span>Mécanique des fluides<span class="skill-level">INTER.</span></label>
+          <label class="skill-item" data-id="sk-p6"><span class="chk"></span>Mécanique des solides déformables<span class="skill-level">INTER.</span></label>
+          <label class="skill-item" data-id="sk-p7"><span class="chk"></span>Physique des plasmas<span class="skill-level">AVANCÉ</span></label>
+          <label class="skill-item" data-id="sk-p8"><span class="chk"></span>Transport (neutrons, photons)<span class="skill-level">EXPERT</span></label>
+        </div>
+      </div>
+
+      <div class="skill-card fade-in">
+        <div class="skill-cat-header">
+          <div class="skill-icon" style="background:rgba(127,255,107,0.1)">{'}'}</div>
+          <span class="skill-cat-title">Programmation</span>
+        </div>
+        <div class="skill-list">
+          <label class="skill-item" data-id="sk-c1"><span class="chk"></span>Python scientifique (NumPy/SciPy)<span class="skill-level">FOND.</span></label>
+          <label class="skill-item" data-id="sk-c2"><span class="chk"></span>Julia (simulation haute perf.)<span class="skill-level">INTER.</span></label>
+          <label class="skill-item" data-id="sk-c3"><span class="chk"></span>C++ moderne (templates, STL)<span class="skill-level">AVANCÉ</span></label>
+          <label class="skill-item" data-id="sk-c4"><span class="chk"></span>Fortran 90/2003<span class="skill-level">INTER.</span></label>
+          <label class="skill-item" data-id="sk-c5"><span class="chk"></span>Tests unitaires & CI/CD<span class="skill-level">INTER.</span></label>
+          <label class="skill-item" data-id="sk-c6"><span class="chk"></span>Python bindings (Pybind11/Cython)<span class="skill-level">AVANCÉ</span></label>
+          <label class="skill-item" data-id="sk-c7"><span class="chk"></span>Algorithmes & complexité<span class="skill-level">FOND.</span></label>
+          <label class="skill-item" data-id="sk-c8"><span class="chk"></span>Structures de données avancées<span class="skill-level">INTER.</span></label>
+        </div>
+      </div>
+
+      <div class="skill-card fade-in">
+        <div class="skill-cat-header">
+          <div class="skill-icon" style="background:rgba(199,125,255,0.1)">◈</div>
+          <span class="skill-cat-title">Simulation Numérique</span>
+        </div>
+        <div class="skill-list">
+          <label class="skill-item" data-id="sk-s1"><span class="chk"></span>Méthode des éléments finis (FEM)<span class="skill-level">INTER.</span></label>
+          <label class="skill-item" data-id="sk-s2"><span class="chk"></span>Volumes finis (FVM)<span class="skill-level">INTER.</span></label>
+          <label class="skill-item" data-id="sk-s3"><span class="chk"></span>Différences finies (FDM)<span class="skill-level">FOND.</span></label>
+          <label class="skill-item" data-id="sk-s4"><span class="chk"></span>CFD avancé (turbulence, LES/DNS)<span class="skill-level">EXPERT</span></label>
+          <label class="skill-item" data-id="sk-s5"><span class="chk"></span>Mécanique des structures FEM<span class="skill-level">AVANCÉ</span></label>
+          <label class="skill-item" data-id="sk-s6"><span class="chk"></span>Méthodes spectrales<span class="skill-level">AVANCÉ</span></label>
+          <label class="skill-item" data-id="sk-s7"><span class="chk"></span>Monte Carlo statistique<span class="skill-level">INTER.</span></label>
+          <label class="skill-item" data-id="sk-s8"><span class="chk"></span>Dynamique moléculaire<span class="skill-level">AVANCÉ</span></label>
+        </div>
+      </div>
+
+      <div class="skill-card fade-in">
+        <div class="skill-cat-header">
+          <div class="skill-icon" style="background:rgba(255,211,42,0.1)">🧠</div>
+          <span class="skill-cat-title">IA &amp; Data Science</span>
+        </div>
+        <div class="skill-list">
+          <label class="skill-item" data-id="sk-ai1"><span class="chk"></span>ML supervisé / non supervisé<span class="skill-level">FOND.</span></label>
+          <label class="skill-item" data-id="sk-ai2"><span class="chk"></span>Réseaux de neurones profonds<span class="skill-level">INTER.</span></label>
+          <label class="skill-item" data-id="sk-ai3"><span class="chk"></span>Physics-Informed Neural Networks<span class="skill-level">AVANCÉ</span></label>
+          <label class="skill-item" data-id="sk-ai4"><span class="chk"></span>Neural Operators (FNO, DeepONet)<span class="skill-level">EXPERT</span></label>
+          <label class="skill-item" data-id="sk-ai5"><span class="chk"></span>Réduction de modèle (POD/ROM)<span class="skill-level">AVANCÉ</span></label>
+          <label class="skill-item" data-id="sk-ai6"><span class="chk"></span>Assimilation de données<span class="skill-level">AVANCÉ</span></label>
+          <label class="skill-item" data-id="sk-ai7"><span class="chk"></span>Differentiable programming / JAX<span class="skill-level">AVANCÉ</span></label>
+          <label class="skill-item" data-id="sk-ai8"><span class="chk"></span>Graph Neural Networks<span class="skill-level">EXPERT</span></label>
+        </div>
+      </div>
+
+      <div class="skill-card fade-in">
+        <div class="skill-cat-header">
+          <div class="skill-icon" style="background:rgba(0,212,255,0.08)">⚡</div>
+          <span class="skill-cat-title">HPC &amp; Outils</span>
+        </div>
+        <div class="skill-list">
+          <label class="skill-item" data-id="sk-h1"><span class="chk"></span>MPI – parallélisme distribué<span class="skill-level">AVANCÉ</span></label>
+          <label class="skill-item" data-id="sk-h2"><span class="chk"></span>OpenMP – threading<span class="skill-level">INTER.</span></label>
+          <label class="skill-item" data-id="sk-h3"><span class="chk"></span>CUDA – GPU computing<span class="skill-level">AVANCÉ</span></label>
+          <label class="skill-item" data-id="sk-h4"><span class="chk"></span>Git / GitLab / GitHub Actions<span class="skill-level">FOND.</span></label>
+          <label class="skill-item" data-id="sk-h5"><span class="chk"></span>Linux avancé & scripting Bash<span class="skill-level">FOND.</span></label>
+          <label class="skill-item" data-id="sk-h6"><span class="chk"></span>Gmsh – maillage géométrique<span class="skill-level">INTER.</span></label>
+          <label class="skill-item" data-id="sk-h7"><span class="chk"></span>ParaView – post-traitement<span class="skill-level">INTER.</span></label>
+          <label class="skill-item" data-id="sk-h8"><span class="chk"></span>OpenFOAM – CFD open source<span class="skill-level">AVANCÉ</span></label>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- PROJETS -->
+  <section id="projets">
+    <div class="sep">
+      <span class="sep-num">03</span>
+      <div class="sep-line"></div>
+    </div>
+    <div class="section-header fade-in">
+      <span class="section-tag">// Portfolio progressif</span>
+      <h2>Projets Concrets</h2>
+    </div>
+
+    <div class="projects-grid">
+
+      <!-- P1 -->
+      <div class="project-card fade-in" id="proj-1">
+        <div class="project-banner" style="background:linear-gradient(90deg,#7fff6b,#00d4ff)"></div>
+        <div class="project-body">
+          <div class="project-meta">
+            <span class="project-num">// PROJET 01</span>
+            <span class="project-level level-init">INITIATION</span>
+          </div>
+          <div class="project-title">Solveur 1D de l'Équation de Chaleur</div>
+          <p class="project-obj">Implémenter un solveur EDP par différences finies pour simuler la diffusion thermique dans une barre. Validation analytique et étude de stabilité (CFL).</p>
+          <div class="project-techs">
+            <span class="tech-tag">Python</span>
+            <span class="tech-tag">NumPy</span>
+            <span class="tech-tag">Matplotlib</span>
+            <span class="tech-tag">FDM</span>
+          </div>
+          <div class="project-steps">
+            <div class="project-steps-title">// Étapes</div>
+            <label class="project-step" data-id="p1-s1"><span class="step-chk"></span>Discrétisation schéma explicite Euler</label>
+            <label class="project-step" data-id="p1-s2"><span class="step-chk"></span>Conditions limites Dirichlet/Neumann</label>
+            <label class="project-step" data-id="p1-s3"><span class="step-chk"></span>Analyse stabilité et convergence</label>
+            <label class="project-step" data-id="p1-s4"><span class="step-chk"></span>Schéma implicite Crank-Nicolson</label>
+            <label class="project-step" data-id="p1-s5"><span class="step-chk"></span>Comparaison solution analytique</label>
+          </div>
+          <div class="validation">
+            <span class="validation-title">✓ Critères de validation</span>
+            Erreur L2 &lt; 1e-4 vs solution exacte. Démonstration critère CFL. Rapport d'ordre de convergence = 2 (Crank-Nicolson).
+          </div>
+          <button class="project-complete-btn" onclick="toggleProject('proj-1', this)">
+            <span class="chk" style="width:12px;height:12px"></span>Marquer terminé
+          </button>
+        </div>
+      </div>
+
+      <!-- P2 -->
+      <div class="project-card fade-in" id="proj-2">
+        <div class="project-banner" style="background:linear-gradient(90deg,#ffd32a,#ff6b35)"></div>
+        <div class="project-body">
+          <div class="project-meta">
+            <span class="project-num">// PROJET 02</span>
+            <span class="project-level level-init">INITIATION</span>
+          </div>
+          <div class="project-title">Simulation Particules N-Corps (Gravité)</div>
+          <p class="project-obj">Simuler un système gravitationnel N-corps avec intégration Leapfrog / Verlet. Visualisation des orbites et conservation de l'énergie mécanique.</p>
+          <div class="project-techs">
+            <span class="tech-tag">Python</span>
+            <span class="tech-tag">NumPy</span>
+            <span class="tech-tag">Matplotlib</span>
+            <span class="tech-tag">Animation</span>
+          </div>
+          <div class="project-steps">
+            <div class="project-steps-title">// Étapes</div>
+            <label class="project-step" data-id="p2-s1"><span class="step-chk"></span>Intégration Euler simple (référence)</label>
+            <label class="project-step" data-id="p2-s2"><span class="step-chk"></span>Algorithme Leapfrog symplectique</label>
+            <label class="project-step" data-id="p2-s3"><span class="step-chk"></span>Suivi conservation énergie & moment</label>
+            <label class="project-step" data-id="p2-s4"><span class="step-chk"></span>Optimisation vectorisée (N=1000)</label>
+            <label class="project-step" data-id="p2-s5"><span class="step-chk"></span>Animation 2D/3D interactive</label>
+          </div>
+          <div class="validation">
+            <span class="validation-title">✓ Critères de validation</span>
+            Dérive énergie &lt; 0.01% sur 10 orbites. Orbites de Kepler analytiquement correctes. Scalabilité testée jusqu'à N=5000.
+          </div>
+          <button class="project-complete-btn" onclick="toggleProject('proj-2', this)">
+            <span class="chk" style="width:12px;height:12px"></span>Marquer terminé
+          </button>
+        </div>
+      </div>
+
+      <!-- P3 -->
+      <div class="project-card fade-in" id="proj-3">
+        <div class="project-banner" style="background:linear-gradient(90deg,#00d4ff,#c77dff)"></div>
+        <div class="project-body">
+          <div class="project-meta">
+            <span class="project-num">// PROJET 03</span>
+            <span class="project-level level-inter">INTERMÉDIAIRE</span>
+          </div>
+          <div class="project-title">FEM 2D – Élasticité Linéaire</div>
+          <p class="project-obj">Construire un solveur FEM 2D pour un problème d'élasticité plane : déformation d'une pièce mécanique sous charge. Maillage avec Gmsh, résolution et post-traitement ParaView.</p>
+          <div class="project-techs">
+            <span class="tech-tag">Python</span>
+            <span class="tech-tag">FEniCSx</span>
+            <span class="tech-tag">Gmsh</span>
+            <span class="tech-tag">ParaView</span>
+            <span class="tech-tag">FEM</span>
+          </div>
+          <div class="project-steps">
+            <div class="project-steps-title">// Étapes</div>
+            <label class="project-step" data-id="p3-s1"><span class="step-chk"></span>Géométrie & maillage Gmsh</label>
+            <label class="project-step" data-id="p3-s2"><span class="step-chk"></span>Formulation faible FEM</label>
+            <label class="project-step" data-id="p3-s3"><span class="step-chk"></span>Implémentation FEniCSx</label>
+            <label class="project-step" data-id="p3-s4"><span class="step-chk"></span>Chargement & conditions limites</label>
+            <label class="project-step" data-id="p3-s5"><span class="step-chk"></span>Visualisation contraintes ParaView</label>
+            <label class="project-step" data-id="p3-s6"><span class="step-chk"></span>Validation benchmark NAFEMS</label>
+          </div>
+          <div class="validation">
+            <span class="validation-title">✓ Critères de validation</span>
+            Convergence h-adaptative démontrée. Erreur &lt; 1% vs benchmark NAFEMS LE1. Rapport technique avec cartes de contraintes von Mises.
+          </div>
+          <button class="project-complete-btn" onclick="toggleProject('proj-3', this)">
+            <span class="chk" style="width:12px;height:12px"></span>Marquer terminé
+          </button>
+        </div>
+      </div>
+
+      <!-- P4 -->
+      <div class="project-card fade-in" id="proj-4">
+        <div class="project-banner" style="background:linear-gradient(90deg,#ff6b35,#c77dff)"></div>
+        <div class="project-body">
+          <div class="project-meta">
+            <span class="project-num">// PROJET 04</span>
+            <span class="project-level level-inter">INTERMÉDIAIRE</span>
+          </div>
+          <div class="project-title">CFD 3D – Écoulement Turbulent Canal</div>
+          <p class="project-obj">Simuler un écoulement turbulent en canal plan avec OpenFOAM (modèle k-ε). Profil de vitesse logarithmique, contraintes de paroi, comparaison aux données DNS de référence.</p>
+          <div class="project-techs">
+            <span class="tech-tag">OpenFOAM</span>
+            <span class="tech-tag">C++</span>
+            <span class="tech-tag">Gmsh</span>
+            <span class="tech-tag">ParaView</span>
+            <span class="tech-tag">Python</span>
+          </div>
+          <div class="project-steps">
+            <div class="project-steps-title">// Étapes</div>
+            <label class="project-step" data-id="p4-s1"><span class="step-chk"></span>Maillage structuré canal (y+ &lt; 1)</label>
+            <label class="project-step" data-id="p4-s2"><span class="step-chk"></span>Configuration OpenFOAM simpleFoam</label>
+            <label class="project-step" data-id="p4-s3"><span class="step-chk"></span>Convergence résidu & post-traitement</label>
+            <label class="project-step" data-id="p4-s4"><span class="step-chk"></span>Profil loi log & DNS comparison</label>
+            <label class="project-step" data-id="p4-s5"><span class="step-chk"></span>Parallélisation MPI (8 cœurs)</label>
+          </div>
+          <div class="validation">
+            <span class="validation-title">✓ Critères de validation</span>
+            Profil log correct (κ ≈ 0.41, B ≈ 5.2). Résidus &lt; 1e-5. Rapport speedup MPI vs séquentiel documenté.
+          </div>
+          <button class="project-complete-btn" onclick="toggleProject('proj-4', this)">
+            <span class="chk" style="width:12px;height:12px"></span>Marquer terminé
+          </button>
+        </div>
+      </div>
+
+      <!-- P5 -->
+      <div class="project-card fade-in" id="proj-5">
+        <div class="project-banner" style="background:linear-gradient(90deg,#c77dff,#00d4ff)"></div>
+        <div class="project-body">
+          <div class="project-meta">
+            <span class="project-num">// PROJET 05</span>
+            <span class="project-level level-avance">AVANCÉ</span>
+          </div>
+          <div class="project-title">Solveur HPC Navier-Stokes (MPI+CUDA)</div>
+          <p class="project-obj">Développer un solveur spectral 2D des équations de Navier-Stokes avec parallélisation hybride MPI+CUDA. Simulation de turbulence 2D et cascade d'énergie inverse.</p>
+          <div class="project-techs">
+            <span class="tech-tag">C++</span>
+            <span class="tech-tag">CUDA</span>
+            <span class="tech-tag">MPI</span>
+            <span class="tech-tag">cuFFT</span>
+            <span class="tech-tag">Python</span>
+          </div>
+          <div class="project-steps">
+            <div class="project-steps-title">// Étapes</div>
+            <label class="project-step" data-id="p5-s1"><span class="step-chk"></span>Solveur spectral CPU de référence</label>
+            <label class="project-step" data-id="p5-s2"><span class="step-chk"></span>Portage kernels CUDA (cuFFT)</label>
+            <label class="project-step" data-id="p5-s3"><span class="step-chk"></span>Décomposition domaine MPI 2D</label>
+            <label class="project-step" data-id="p5-s4"><span class="step-chk"></span>Benchmarks roofline & profiling</label>
+            <label class="project-step" data-id="p5-s5"><span class="step-chk"></span>Étude spectre d'énergie turbulent</label>
+          </div>
+          <div class="validation">
+            <span class="validation-title">✓ Critères de validation</span>
+            Speedup GPU &gt; 20× vs CPU monocœur. Spectre k⁻³ reproduit. Scaling MPI quasi-linéaire jusqu'à 64 processus. Code publié sur GitHub.
+          </div>
+          <button class="project-complete-btn" onclick="toggleProject('proj-5', this)">
+            <span class="chk" style="width:12px;height:12px"></span>Marquer terminé
+          </button>
+        </div>
+      </div>
+
+      <!-- P6 -->
+      <div class="project-card fade-in" id="proj-6">
+        <div class="project-banner" style="background:linear-gradient(90deg,#ff4757,#ffd32a,#7fff6b)"></div>
+        <div class="project-body">
+          <div class="project-meta">
+            <span class="project-num">// PROJET 06</span>
+            <span class="project-level level-expert">EXPERT</span>
+          </div>
+          <div class="project-title">Surrogate ML pour Optimisation Aérodynamique</div>
+          <p class="project-obj">Construire un modèle de substitution (Physics-Informed Neural Operator) capable de prédire le champ de pression autour d'un profil aérodynamique, couplé à un optimiseur de forme paramétrique.</p>
+          <div class="project-techs">
+            <span class="tech-tag">PyTorch</span>
+            <span class="tech-tag">JAX</span>
+            <span class="tech-tag">OpenFOAM</span>
+            <span class="tech-tag">FNO</span>
+            <span class="tech-tag">Optax</span>
+            <span class="tech-tag">Python</span>
+          </div>
+          <div class="project-steps">
+            <div class="project-steps-title">// Étapes</div>
+            <label class="project-step" data-id="p6-s1"><span class="step-chk"></span>Base de données CFD 1000 profils</label>
+            <label class="project-step" data-id="p6-s2"><span class="step-chk"></span>Architecture FNO (Fourier Neural Op.)</label>
+            <label class="project-step" data-id="p6-s3"><span class="step-chk"></span>Entraînement & validation croisée</label>
+            <label class="project-step" data-id="p6-s4"><span class="step-chk"></span>Couplage boucle optimisation Bayésienne</label>
+            <label class="project-step" data-id="p6-s5"><span class="step-chk"></span>Benchmark vs CFD haute fidélité</label>
+            <label class="project-step" data-id="p6-s6"><span class="step-chk"></span>Rédaction rapport scientifique</label>
+          </div>
+          <div class="validation">
+            <span class="validation-title">✓ Critères de validation</span>
+            Erreur Cd &lt; 2% vs CFD. Inférence 1000× plus rapide que simulation. Profil optimisé avec Cd réduit de &gt;10%. Soumission potential conférence (AIAA/ECCOMAS).
+          </div>
+          <button class="project-complete-btn" onclick="toggleProject('proj-6', this)">
+            <span class="chk" style="width:12px;height:12px"></span>Marquer terminé
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+  // ── STATE ──────────────────────────────────────────
+  const STATE_KEY = 'gpmn_v1';
+  let state = {};
+
+  function loadState() {
+    try { state = JSON.parse(localStorage.getItem(STATE_KEY)) || {}; }
+    catch { state = {}; }
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); }
+    catch {}
+  }
+
+  // ── CHECKBOXES ──────────────────────────────────────
+  function applyState() {
+    document.querySelectorAll('[data-id]').forEach(el => {
+      if (state[el.dataset.id]) {
+        el.classList.add('done');
+      }
+    });
+    document.querySelectorAll('.project-card').forEach(card => {
+      if (state['proj_' + card.id]) {
+        card.classList.add('completed');
+        const btn = card.querySelector('.project-complete-btn');
+        if (btn) btn.textContent = '✓ Projet terminé';
+      }
+    });
+    updateProgress();
+  }
+
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-id]');
+    if (!el) return;
+    const id = el.dataset.id;
+    state[id] = !state[id];
+    if (state[id]) el.classList.add('done');
+    else el.classList.remove('done');
+    saveState();
+    updateProgress();
+  });
+
+  function toggleProject(id, btn) {
+    const card = document.getElementById(id);
+    const key = 'proj_' + id;
+    state[key] = !state[key];
+    if (state[key]) {
+      card.classList.add('completed');
+      btn.textContent = '✓ Projet terminé';
+    } else {
+      card.classList.remove('completed');
+      btn.innerHTML = '<span class="chk" style="width:12px;height:12px"></span>Marquer terminé';
+    }
+    saveState();
+    updateProgress();
+  }
+
+  // ── PROGRESS ────────────────────────────────────────
+  function updateProgress() {
+    const all = document.querySelectorAll('[data-id]');
+    const done = [...all].filter(el => el.classList.contains('done')).length;
+    const pct = all.length ? Math.round((done / all.length) * 100) : 0;
+    document.getElementById('globalPct').textContent = pct + '%';
+    document.getElementById('globalBar').style.width = pct + '%';
+  }
+
+  // ── SCROLL ANIMATIONS ──────────────────────────────
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // ── SCROLL TOP ─────────────────────────────────────
+  const scrollBtn = document.getElementById('scrollTop');
+  window.addEventListener('scroll', () => {
+    scrollBtn.classList.toggle('visible', window.scrollY > 600);
+  });
+
+  // ── INIT ───────────────────────────────────────────
+  loadState();
+  applyState();
+</script>
+
+</body>
+</html>
